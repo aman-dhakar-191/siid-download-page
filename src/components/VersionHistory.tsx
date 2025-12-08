@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Download, User, Users, Hash, ExternalLink, Calendar, ChevronDown, ChevronUp } from 'lucide-react';
+import { Download, User, Hash, ExternalLink, Calendar, ChevronDown, ChevronUp } from 'lucide-react';
 import { GitHubService } from '../services/github';
 import type { ParsedRelease } from '../types/github';
 
@@ -144,10 +144,10 @@ export const VersionHistory: React.FC = () => {
 
                 {isExpanded && (
                   <div className="px-6 pb-6 border-t border-gray-100">
-                    <div className="grid md:grid-cols-2 gap-6 mt-6">
+                    <div className="flex justify-center mt-6">
                       {/* User Setup */}
                       {release.userSetup && (
-                        <div className="bg-gradient-to-br from-white to-primary-50 rounded-xl p-4 border border-primary-200">
+                        <div className="w-full max-w-md bg-gradient-to-br from-white to-primary-50 rounded-xl p-4 border border-primary-200">
                           <div className="flex items-center mb-3">
                             <div className="w-8 h-8 bg-gradient-to-br from-brand-purple to-purple-600 rounded-lg flex items-center justify-center mr-3">
                               <User className="w-4 h-4 text-white" />
@@ -175,50 +175,6 @@ export const VersionHistory: React.FC = () => {
                             {release.userChecksum && (
                               <a
                                 href={release.userChecksum.browser_download_url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                onClick={(e) => e.stopPropagation()}
-                                className="flex items-center text-xs text-brand-purple hover:text-primary-600"
-                              >
-                                <Hash className="w-3 h-3 mr-1" />
-                                Checksum
-                                <ExternalLink className="w-3 h-3 ml-1" />
-                              </a>
-                            )}
-                          </div>
-                        </div>
-                      )}
-
-                      {/* System Setup */}
-                      {release.systemSetup && (
-                        <div className="bg-gradient-to-br from-white to-secondary-50 rounded-xl p-4 border border-secondary-200">
-                          <div className="flex items-center mb-3">
-                            <div className="w-8 h-8 bg-gradient-to-br from-brand-orange to-orange-600 rounded-lg flex items-center justify-center mr-3">
-                              <Users className="w-4 h-4 text-white" />
-                            </div>
-                            <h4 className="font-medium text-brand-purple">System Installation</h4>
-                          </div>
-                          
-                          <div className="space-y-3">
-                            <button
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleDownload(release.systemSetup!.browser_download_url, release.systemSetup!.name);
-                              }}
-                              className="w-full flex items-center justify-center px-3 py-2 bg-gradient-to-r from-brand-orange to-orange-600 text-white rounded-lg hover:from-secondary-600 hover:to-orange-700 transition-all duration-300 text-sm font-medium"
-                            >
-                              <Download className="w-4 h-4 mr-2" />
-                              Download
-                            </button>
-                            
-                            <div className="flex items-center justify-between text-xs text-gray-500">
-                              <span>{GitHubService.formatFileSize(release.systemSetup.size)}</span>
-                              <span>{release.systemSetup.download_count} downloads</span>
-                            </div>
-                            
-                            {release.systemChecksum && (
-                              <a
-                                href={release.systemChecksum.browser_download_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 onClick={(e) => e.stopPropagation()}
