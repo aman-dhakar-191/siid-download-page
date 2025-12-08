@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Download, User, Users, Hash, ExternalLink, Calendar, Tag } from 'lucide-react';
+import { Download, User, Hash, ExternalLink, Calendar, Tag } from 'lucide-react';
 import { GitHubService } from '../services/github';
 import type { ParsedRelease } from '../types/github';
 
@@ -100,10 +100,10 @@ export const DownloadSection: React.FC = () => {
             )}
           </div>
 
-          <div className="grid md:grid-cols-2 gap-8">
+          <div className="flex justify-center">
             {/* User Setup */}
             {latestRelease.userSetup && (
-              <div className="group bg-gradient-to-br from-white to-primary-50 rounded-2xl p-8 border-2 border-primary-200 hover:border-brand-purple hover:shadow-xl transition-all duration-300">
+              <div className="w-full max-w-md group bg-gradient-to-br from-white to-primary-50 rounded-2xl p-8 border-2 border-primary-200 hover:border-brand-purple hover:shadow-xl transition-all duration-300">
                 <div className="flex items-center mb-6">
                   <div className="w-12 h-12 bg-gradient-to-br from-brand-purple to-purple-600 rounded-xl flex items-center justify-center mr-4">
                     <User className="w-6 h-6 text-white" />
@@ -131,49 +131,6 @@ export const DownloadSection: React.FC = () => {
                   {latestRelease.userChecksum && (
                     <a
                       href={latestRelease.userChecksum.browser_download_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center text-sm text-brand-purple hover:text-primary-600"
-                    >
-                      <Hash className="w-4 h-4 mr-1" />
-                      Checksum (SHA256)
-                      <ExternalLink className="w-3 h-3 ml-1" />
-                    </a>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {/* System Setup */}
-            {latestRelease.systemSetup && (
-              <div className="group bg-gradient-to-br from-white to-secondary-50 rounded-2xl p-8 border-2 border-secondary-200 hover:border-brand-orange hover:shadow-xl transition-all duration-300">
-                <div className="flex items-center mb-6">
-                  <div className="w-12 h-12 bg-gradient-to-br from-brand-orange to-orange-600 rounded-xl flex items-center justify-center mr-4">
-                    <Users className="w-6 h-6 text-white" />
-                  </div>
-                  <div>
-                    <h4 className="text-lg font-bold text-brand-purple">System Installation</h4>
-                    <p className="text-sm text-gray-600">Installs for all users (requires admin)</p>
-                  </div>
-                </div>
-                
-                <div className="space-y-4">
-                  <button
-                    onClick={() => handleDownload(latestRelease.systemSetup!.browser_download_url, latestRelease.systemSetup!.name)}
-                    className="w-full flex items-center justify-center px-6 py-4 bg-gradient-to-r from-brand-orange to-orange-600 text-white rounded-xl hover:from-secondary-600 hover:to-orange-700 transition-all duration-300 font-semibold text-lg shadow-lg hover:shadow-xl group-hover:scale-105 transform"
-                  >
-                    <Download className="w-5 h-5 mr-3" />
-                    Download System Setup
-                  </button>
-                  
-                  <div className="flex items-center justify-between text-sm text-gray-500">
-                    <span>{GitHubService.formatFileSize(latestRelease.systemSetup.size)}</span>
-                    <span>{latestRelease.systemSetup.download_count} downloads</span>
-                  </div>
-                  
-                  {latestRelease.systemChecksum && (
-                    <a
-                      href={latestRelease.systemChecksum.browser_download_url}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="flex items-center text-sm text-brand-purple hover:text-primary-600"
