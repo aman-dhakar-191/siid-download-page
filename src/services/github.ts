@@ -16,6 +16,12 @@ export class GitHubService {
           },
         }
       );
+      console.log('Fetched releases:', response.data.map((r: GitHubRelease) => ({ 
+        tag: r.tag_name, 
+        name: r.name, 
+        prerelease: r.prerelease,
+        body: r.body?.substring(0, 100) + '...' 
+      })));
       return response.data;
     } catch (error) {
       console.error('Error fetching releases:', error);
@@ -62,6 +68,48 @@ export class GitHubService {
       return latestRelease ? this.parseRelease(latestRelease) : null;
     } catch (error) {
       console.error('Error getting latest release:', error);
+      return null;
+    }
+  }
+
+  static async getLatestStableRelease(): Promise<ParsedRelease | null> {
+    try {
+      const releases = await this.fetchReleases();
+      const stableRelease = releases.find(release => 
+        !release.draft && 
+        !release.tag_name.toLowerCase().includes('-agent') &&
+        !release.name.toLowerCase().includes('(agent)')
+      );
+      if (stableRelease) {
+        const parsed = this.parseRelease(stableRelease);
+        console.log('Latest Stable Release:', parsed.version, parsed.publishedAt);
+        return parsed;
+      }
+      console.log('No stable release found');
+      return null;
+    } catch (error) {
+      console.error('Error getting latest stable release:', error);
+      return null;
+    }
+  }
+
+  static async getLatestAgentRelease(): Promise<ParsedRelease | null> {
+    try {
+      const releases = await this.fetchReleases();
+      const agentRelease = releases.find(release => 
+        !release.draft && 
+        (release.tag_name.toLowerCase().includes('-agent') ||
+         release.name.toLowerCase().includes('(agent)'))
+      );
+      if (agentRelease) {
+        const parsed = this.parseRelease(agentRelease);
+        console.log('Latest Agent Release:', parsed.version, parsed.publishedAt);
+        return parsed;
+      }
+      console.log('No agent release found');
+      return null;
+    } catch (error) {
+      console.error('Error getting latest agent release:', error);
       return null;
     }
   }
