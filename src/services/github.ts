@@ -55,13 +55,36 @@ export class GitHubService {
     };
   }
 
-  static async getLatestRelease(): Promise<ParsedRelease | null> {
+  static async getLatestStableRelease(): Promise<ParsedRelease | null> {
     try {
       const releases = await this.fetchReleases();
-      const latestRelease = releases.find(release => !release.draft);
-      return latestRelease ? this.parseRelease(latestRelease) : null;
+      const sorted = releases
+        .filter(release => !release.draft)
+        .sort((a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime());
+      const stableRelease = sorted.find(release =>
+        !release.tag_name.toLowerCase().includes('-agent') &&
+        !release.name.toLowerCase().includes('(agent)')
+      );
+      return stableRelease ? this.parseRelease(stableRelease) : null;
     } catch (error) {
-      console.error('Error getting latest release:', error);
+      console.error('Error getting latest stable release:', error);
+      return null;
+    }
+  }
+
+  static async getLatestAgentRelease(): Promise<ParsedRelease | null> {
+    try {
+      const releases = await this.fetchReleases();
+      const sorted = releases
+        .filter(release => !release.draft)
+        .sort((a, b) => new Date(b.published_at).getTime() - new Date(a.published_at).getTime());
+      const agentRelease = sorted.find(release =>
+        release.tag_name.toLowerCase().includes('-agent') ||
+        release.name.toLowerCase().includes('(agent)')
+      );
+      return agentRelease ? this.parseRelease(agentRelease) : null;
+    } catch (error) {
+      console.error('Error getting latest agent release:', error);
       return null;
     }
   }

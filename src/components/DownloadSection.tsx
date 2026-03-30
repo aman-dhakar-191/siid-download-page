@@ -4,6 +4,7 @@ import { GitHubService } from '../services/github';
 import type { ParsedRelease } from '../types/github';
 
 export const DownloadSection: React.FC = () => {
+  const [activeTab, setActiveTab] = useState<'stable' | 'agent'>('stable');
   const [latestRelease, setLatestRelease] = useState<ParsedRelease | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -12,7 +13,9 @@ export const DownloadSection: React.FC = () => {
     const fetchLatestRelease = async () => {
       try {
         setLoading(true);
-        const release = await GitHubService.getLatestRelease();
+        const release = activeTab === 'stable'
+          ? await GitHubService.getLatestStableRelease()
+          : await GitHubService.getLatestAgentRelease();
         setLatestRelease(release);
         setError(null);
       } catch (err) {
@@ -24,7 +27,7 @@ export const DownloadSection: React.FC = () => {
     };
 
     fetchLatestRelease();
-  }, []);
+  }, [activeTab]);
 
   const handleDownload = (url: string, filename: string) => {
     // Track download analytics if needed
@@ -70,11 +73,36 @@ export const DownloadSection: React.FC = () => {
           </p>
         </div>
 
+        <div className="flex justify-center mb-8">
+          <div className="bg-white/50 backdrop-blur-sm rounded-xl p-1 shadow-lg border border-primary-200">
+            <button
+              onClick={() => setActiveTab('stable')}
+              className={`px-8 py-3 rounded-lg font-semibold text-lg transition-all duration-300 ${
+                activeTab === 'stable'
+                  ? 'bg-gradient-to-r from-brand-purple to-purple-600 text-white shadow-lg'
+                  : 'text-gray-600 hover:text-brand-purple hover:bg-white/70'
+              }`}
+            >
+              Stable
+            </button>
+            <button
+              onClick={() => setActiveTab('agent')}
+              className={`px-8 py-3 rounded-lg font-semibold text-lg transition-all duration-300 ${
+                activeTab === 'agent'
+                  ? 'bg-gradient-to-r from-brand-purple to-purple-600 text-white shadow-lg'
+                  : 'text-gray-600 hover:text-brand-purple hover:bg-white/70'
+              }`}
+            >
+              Agent
+            </button>
+          </div>
+        </div>
+
         <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-10 shadow-2xl border border-primary-100 mb-12">
           <div className="flex items-center justify-between mb-8">
             <div>
               <h3 className="text-2xl font-bold text-brand-purple mb-3">
-                Latest Release
+                Latest {activeTab === 'stable' ? 'Stable' : 'Agent'} Release
               </h3>
               <div className="flex items-center space-x-4 text-sm text-gray-600">
                 <div className="flex items-center space-x-1">
